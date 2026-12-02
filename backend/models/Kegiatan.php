@@ -45,4 +45,34 @@ class Kegiatan
         ]);
         return (int) $this->db->lastInsertId();
     }
+        public function update(int $id, int $penggunaId, array $d): bool
+    {
+        $sql = "UPDATE kegiatan SET
+                    kategori_id = :kid,
+                    judul       = :judul,
+                    deskripsi   = :deskripsi,
+                    prioritas   = :prioritas,
+                    status      = :status,
+                    tenggat     = :tenggat
+                WHERE id = :id AND pengguna_id = :pid";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':kid'       => $d['kategori_id'],
+            ':judul'     => $d['judul'],
+            ':deskripsi' => $d['deskripsi'],
+            ':prioritas' => $d['prioritas'],
+            ':status'    => $d['status'],
+            ':tenggat'   => $d['tenggat'],
+            ':id'        => $id,
+            ':pid'       => $penggunaId,
+        ]);
+    }
+
+    public function delete(int $id, int $penggunaId): bool
+    {
+        $sql  = "DELETE FROM kegiatan WHERE id = :id AND pengguna_id = :pid";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id, ':pid' => $penggunaId]);
+        return $stmt->rowCount() > 0;
+    }
 }
