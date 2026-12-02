@@ -27,9 +27,10 @@ function dispatch(string $method, string $path): void
         }
     } else {
         switch ($method) {
-            case 'GET': $controller->show((int) $id); break;
-            // TODO: PUT -> update, DELETE -> delete
-            default:    jsonError('Method belum tersedia', 405);
+            case 'GET':    $controller->show((int) $id); break;
+            case 'PUT':    $controller->update((int) $id); break;
+            case 'DELETE': $controller->destroy((int) $id); break;
+            default:       jsonError('Method tidak diizinkan', 405);
         }
     }
 }
