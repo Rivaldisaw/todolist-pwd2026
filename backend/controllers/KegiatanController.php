@@ -1,0 +1,93 @@
+<?php
+require_once __DIR__ . '/../models/Kegiatan.php';
+require_once __DIR__ . '/../helpers/response.php';
+
+class KegiatanController
+{
+    // Sementara hardcode, nanti diganti ID dari token JWT
+    private const PENGGUNA_ID = 1;
+
+    private const PRIORITAS = ['rendah', 'sedang', 'tinggi'];
+    private const STATUS    = ['belum', 'proses', 'selesai'];
+
+    private Kegiatan $model;
+
+    public function __construct()
+    {
+        $this->model = new Kegiatan();
+    }
+
+    // GET /api/kegiatan
+    public function index(): void
+    {
+        $data = $this->model->getAll(self::PENGGUNA_ID);
+        jsonResponse(['success' => true, 'data' => $data]);
+    }
+
+    // GET /api/kegiatan/{id}
+    public function show(int $id): void
+    {
+        $row = $this->model->getById($id, self::PENGGUNA_ID);
+        if (!$row) {
+            jsonError('Kegiatan tidak ditemukan', 404);
+        }
+        jsonResponse(['success' => true, 'data' => $row]);
+    }
+
+    // POST /api/kegiatan
+    public function store(): void
+    {
+        $in     = getJsonInput();
+        $errors = [];
+
+        // Sanitasi: trim + buang tag HTML (anti XSS)
+        $judul     = trim(strip_tags((string) ($in['judul'] ?? '')));
+        $deskripsi = trim(strip_tags((string) ($in['deskripsi'] ?? '')));
+        $prioritas = $in['prioritas'] ?? 'sedang';
+        $status    = $in['status'] ?? 'belum';
+        $tenggat   = $in['tenggat'] ?? null;
+        $kategori  = $in['kategori_id'] ?? null;
+
+        // Validasi
+        if ($judul === '') {
+            $errors['judul'] = 'Judul wajib diisi';
+        } elseif (mb_strlen($judul) > 255) {
+            $errors['judul'] = 'Judul maksimal 255 karakter';
+        }
+        if (!in_array($prioritas, self::PRIORITAS, true)) {
+            $errors['prioritas'] = 'Prioritas harus: ' . implode(', ', self::PRIORITAS);
+        }
+        if (!in_array($status, self::STATUS, true)) {
+            $errors['status'] = 'Status harus: ' . implode(', ', self::STATUS);
+        }
+        if ($tenggat !== null && $tenggat !== '') {
+            $dt = date_create((string) $tenggat);
+            if (!$dt) {
+                $errors['tenggat'] = 'Format tenggat tidak valid (contoh: 2026-12-31 23:59:00)';
+            } else {
+                $tenggat = $dt->format('Y-m-d H:i:s');
+            }
+        } else {
+            $tenggat = null;
+        }
+        if ($kategori !== null && $kategori !== '' && !ctype_digit((string) $kategori)) {
+            $errors['kategori_id'] = 'kategori_id harus angka';
+        }
+
+        if ($errors) {
+            jsonError('Validasi gagal', 400, $errors);
+        }
+
+        $id = $this->model->create(self::PENGGUNA_ID, [
+            'kategori_id' => ($kategori === null || $kategori === '') ? null : (int) $kategori,
+            'judul'       => $judul,
+            'deskripsi'   => $deskripsi,
+            'prioritas'   => $prioritas,
+            'status'      => $status,
+            'tenggat'     => $tenggat,
+        ]);
+
+        $row = $this->model->getById($id, self::PENGGUNA_ID);
+        jsonResponse(['success' => true, 'message' => 'Kegiatan berhasil ditambahkan', 'data' => $row], 201);
+    }
+}
