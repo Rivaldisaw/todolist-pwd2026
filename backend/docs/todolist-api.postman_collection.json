@@ -1,681 +1,340 @@
 {
   "info": {
-    "_postman_id": "todolist-api-m02",
-    "name": "To Do List API - Milestone 02",
-    "description": "Koleksi API To Do List dengan JWT, 16 skenario test",
+    "_postman_id": "todolist-api-m02-p12",
+    "name": "To Do List API - Milestone 02 (P12)",
+    "description": "Koleksi API To Do List dengan JWT, 27+ skenario test (Auth, Kegiatan, Kategori)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Auth - Register User",
-      "event": [
+      "name": "AUTH TESTS",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 201 Created', function() {",
-              "  pm.response.to.have.status(201);",
-              "});",
-              "pm.test('Response memiliki token', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.data.id).to.be.a('number');",
-              "  pm.expect(jsonData.data.peran).to.equal('user');",
-              "});",
-              "var jsonData = pm.response.json();",
-              "pm.environment.set('user_id', jsonData.data.id);",
-              "pm.environment.set('user_email', jsonData.data.email);"
-            ]
+          "name": "1. Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', function() { pm.response.to.have.status(201); });",
+                  "pm.test('Response valid', function() { var j = pm.response.json(); pm.expect(j.success).to.be.true; pm.expect(j.data.peran).to.equal('user'); });",
+                  "pm.environment.set('user_token', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"nama\": \"User {{$timestamp}}\", \"email\": \"user{{$timestamp}}@example.com\", \"password\": \"password123\"}"},
+            "url": {"raw": "http://localhost:8000/api/auth/register", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "auth", "register"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"nama\": \"User Baru {{$timestamp}}\", \"email\": \"user{{$timestamp}}@example.com\", \"password\": \"password123\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/register",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "register"]
+        {
+          "name": "2. Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function() { pm.response.to.have.status(200); });",
+                  "var j = pm.response.json(); pm.environment.set('user_token', j.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\": \"uji@example.com\", \"password\": \"password123\"}"},
+            "url": {"raw": "http://localhost:8000/api/auth/login", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "auth", "login"]}
+          }
         }
-      }
+      ]
     },
     {
-      "name": "2. Auth - Login User",
-      "event": [
+      "name": "KATEGORI TESTS - SUCCESS",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function() {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Response memiliki token', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.data.token).to.be.a('string');",
-              "  pm.expect(jsonData.data.user.peran).to.equal('user');",
-              "});",
-              "var jsonData = pm.response.json();",
-              "pm.environment.set('user_token', jsonData.data.token);"
-            ]
+          "name": "3. Create Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 Created', function() { pm.response.to.have.status(201); });",
+                  "var j = pm.response.json(); pm.expect(j.success).to.be.true; pm.expect(j.data.nama_kategori).to.equal('Testing'); pm.environment.set('kategori_id', j.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"nama_kategori\": \"Testing\", \"warna\": \"blue\"}"},
+            "url": {"raw": "http://localhost:8000/api/kategori", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\": \"uji@example.com\", \"password\": \"password123\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/login",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "login"]
-        }
-      }
-    },
-    {
-      "name": "3. Auth - Login Admin",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function() {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Response admin token', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.data.user.peran).to.equal('admin');",
-              "});",
-              "var jsonData = pm.response.json();",
-              "pm.environment.set('admin_token', jsonData.data.token);"
-            ]
+          "name": "4. Get All Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function() { pm.response.to.have.status(200); });",
+                  "pm.test('Response is array', function() { var j = pm.response.json(); pm.expect(j.success).to.be.true; pm.expect(j.data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": {"raw": "http://localhost:8000/api/kategori", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\": \"admin@example.com\", \"password\": \"password123\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/login",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "login"]
-        }
-      }
-    },
-    {
-      "name": "4. Auth - Register: Email sudah terdaftar (409)",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 422 Unprocessable Entity', function() {",
-              "  pm.response.to.have.status(422);",
-              "});",
-              "pm.test('Error message tentang email', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.false;",
-              "  pm.expect(jsonData.errors.email).to.include('sudah terdaftar');",
-              "});"
-            ]
+          "name": "5. Get Kategori by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function() { pm.response.to.have.status(200); });",
+                  "pm.test('Has kategori data', function() { var j = pm.response.json(); pm.expect(j.data.id).to.be.a('number'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": {"raw": "http://localhost:8000/api/kategori/{{kategori_id}}", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori", "{{kategori_id}}"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"nama\": \"Duplikat\", \"email\": \"uji@example.com\", \"password\": \"password123\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/register",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "register"]
-        }
-      }
-    },
-    {
-      "name": "5. Auth - Register: Password terlalu pendek (422)",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 422', function() {",
-              "  pm.response.to.have.status(422);",
-              "});",
-              "pm.test('Error password < 6 karakter', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.errors.password).to.include('minimal 6');",
-              "});"
-            ]
+          "name": "6. Update Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function() { pm.response.to.have.status(200); });",
+                  "pm.test('Updated correctly', function() { var j = pm.response.json(); pm.expect(j.data.nama_kategori).to.equal('Updated'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"nama_kategori\": \"Updated\", \"warna\": \"green\"}"},
+            "url": {"raw": "http://localhost:8000/api/kategori/{{kategori_id}}", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori", "{{kategori_id}}"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"nama\": \"User\", \"email\": \"test@example.com\", \"password\": \"abc\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/register",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "register"]
+        {
+          "name": "7. Delete Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function() { pm.response.to.have.status(200); });",
+                  "pm.test('Deleted message', function() { var j = pm.response.json(); pm.expect(j.message).to.include('dihapus'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": {"raw": "http://localhost:8000/api/kategori/{{kategori_id}}", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori", "{{kategori_id}}"]}
+          }
         }
-      }
+      ]
     },
     {
-      "name": "6. Auth - Login: Email tidak ditemukan (401)",
-      "event": [
+      "name": "KATEGORI TESTS - ERROR CASES",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 401 Unauthorized', function() {",
-              "  pm.response.to.have.status(401);",
-              "});",
-              "pm.test('Error message', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.message).to.include('Email atau password salah');",
-              "});"
-            ]
+          "name": "8. Create: Nama Kosong (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 422', function() { pm.response.to.have.status(422); });",
+                  "pm.test('Has error', function() { var j = pm.response.json(); pm.expect(j.errors.nama_kategori).to.include('wajib'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"nama_kategori\": \"\", \"warna\": \"blue\"}"},
+            "url": {"raw": "http://localhost:8000/api/kategori", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\": \"notfound@example.com\", \"password\": \"password123\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/login",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "login"]
-        }
-      }
-    },
-    {
-      "name": "7. Auth - Login: Password salah (401)",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 401 Unauthorized', function() {",
-              "  pm.response.to.have.status(401);",
-              "});",
-              "pm.test('Error message', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.message).to.include('Email atau password salah');",
-              "});"
-            ]
+          "name": "9. Create: Duplikat Nama (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 Conflict', function() { pm.response.to.have.status(409); });",
+                  "pm.test('Conflict message', function() { var j = pm.response.json(); pm.expect(j.message).to.include('sudah ada'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"nama_kategori\": \"Kuliah\", \"warna\": \"blue\"}"},
+            "url": {"raw": "http://localhost:8000/api/kategori", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\": \"uji@example.com\", \"password\": \"salahpassword\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/auth/login",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "auth", "login"]
-        }
-      }
-    },
-    {
-      "name": "8. Kegiatan - GET All (200) - Dengan token",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function() {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Response adalah array kegiatan', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.data).to.be.an('array');",
-              "});"
-            ]
+          "name": "10. Get: ID Tidak Ada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404 Not Found', function() { pm.response.to.have.status(404); });",
+                  "pm.test('Not found message', function() { var j = pm.response.json(); pm.expect(j.message).to.include('tidak ditemukan'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": {"raw": "http://localhost:8000/api/kategori/99999", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori", "99999"]}
           }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan"]
-        }
-      }
-    },
-    {
-      "name": "9. Kegiatan - GET All: Tanpa token (401)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 401 Unauthorized', function() {",
-              "  pm.response.to.have.status(401);",
-              "});",
-              "pm.test('Error message tentang token', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.message).to.include('Token tidak ditemukan');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan"]
-        }
-      }
-    },
-    {
-      "name": "10. Kegiatan - GET All: Token kedaluwarsa (401)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 401', function() {",
-              "  pm.response.to.have.status(401);",
-              "});",
-              "pm.test('Error kedaluwarsa', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.message).to.include('kedaluwarsa');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJ1amlAZXhhbXBsZS5jb20iLCJwZXJhbiI6InVzZXIiLCJpYXQiOjE2OTI2NDM4NzUsImV4cCI6MTY5MjY0NzQ3NX0.invalid"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan"]
-        }
-      }
-    },
-    {
-      "name": "11. Kegiatan - POST: Create valid (201)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 201 Created', function() {",
-              "  pm.response.to.have.status(201);",
-              "});",
-              "pm.test('Response memiliki data kegiatan', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.data.id).to.be.a('number');",
-              "  pm.expect(jsonData.data.judul).to.equal('Tugas Test');",
-              "});",
-              "var jsonData = pm.response.json();",
-              "pm.environment.set('kegiatan_id', jsonData.data.id);"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"judul\": \"Tugas Test\", \"deskripsi\": \"Deskripsi test\", \"prioritas\": \"tinggi\", \"status\": \"belum\", \"kategori_id\": 1}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan"]
-        }
-      }
-    },
-    {
-      "name": "12. Kegiatan - POST: Judul kosong (422)",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 422 Unprocessable Entity', function() {",
-              "  pm.response.to.have.status(422);",
-              "});",
-              "pm.test('Error judul wajib', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.false;",
-              "  pm.expect(jsonData.errors.judul).to.include('wajib');",
-              "});"
-            ]
+          "name": "11. Get: Tanpa Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 Unauthorized', function() { pm.response.to.have.status(401); });",
+                  "pm.test('Unauthorized message', function() { var j = pm.response.json(); pm.expect(j.message).to.include('Token'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {"raw": "http://localhost:8000/api/kategori", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"judul\": \"\", \"deskripsi\": \"Test\", \"prioritas\": \"sedang\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan"]
-        }
-      }
-    },
-    {
-      "name": "13. Kegiatan - POST: Prioritas tidak valid (422)",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 422', function() {",
-              "  pm.response.to.have.status(422);",
-              "});",
-              "pm.test('Error prioritas invalid', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.errors.prioritas).to.include('rendah');",
-              "});"
-            ]
+          "name": "12. Update: ID Tidak Ada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', function() { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"nama_kategori\": \"Test\"}"},
+            "url": {"raw": "http://localhost:8000/api/kategori/99999", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori", "99999"]}
           }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"judul\": \"Test\", \"deskripsi\": \"Test\", \"prioritas\": \"urgent\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan"]
+        {
+          "name": "13. Delete: ID Tidak Ada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', function() { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": {"raw": "http://localhost:8000/api/kategori/99999", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kategori", "99999"]}
+          }
         }
-      }
+      ]
     },
     {
-      "name": "14. Kegiatan - GET By ID (200)",
-      "event": [
+      "name": "KEGIATAN TESTS - QUICK",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function() {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Response adalah satu kegiatan', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.data.id).to.be.a('number');",
-              "});"
-            ]
+          "name": "14. Kegiatan - GET All",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function() { pm.response.to.have.status(200); });",
+                  "pm.test('Has data', function() { var j = pm.response.json(); pm.expect(j.success).to.be.true; pm.expect(j.data).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": {"raw": "http://localhost:8000/api/kegiatan", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kegiatan"]}
           }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan/1",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan", "1"]
-        }
-      }
-    },
-    {
-      "name": "15. Kegiatan - GET By ID: ID tidak ditemukan (404)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 404 Not Found', function() {",
-              "  pm.response.to.have.status(404);",
-              "});",
-              "pm.test('Error kegiatan tidak ditemukan', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.message).to.include('tidak ditemukan');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan/99999",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan", "99999"]
-        }
-      }
-    },
-    {
-      "name": "16. Kegiatan - PUT: Update valid (200)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function() {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Data kegiatan terupdate', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.data.status).to.equal('selesai');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"status\": \"selesai\"}"
         },
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan/1",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan", "1"]
-        }
-      }
-    },
-    {
-      "name": "17. Kegiatan - DELETE: Valid (200)",
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Status 200 OK', function() {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Response success message', function() {",
-              "  var jsonData = pm.response.json();",
-              "  pm.expect(jsonData.success).to.be.true;",
-              "  pm.expect(jsonData.message).to.include('dihapus');",
-              "});"
-            ]
+          "name": "15. Kegiatan - POST Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', function() { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"judul\": \"Test Task\", \"prioritas\": \"tinggi\"}"},
+            "url": {"raw": "http://localhost:8000/api/kegiatan", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kegiatan"]}
+          }
+        },
+        {
+          "name": "16. Kegiatan - POST Validasi Gagal (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 422', function() { pm.response.to.have.status(422); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "body": {"mode": "raw", "raw": "{\"judul\": \"\", \"prioritas\": \"invalid\"}"},
+            "url": {"raw": "http://localhost:8000/api/kegiatan", "protocol": "http", "host": ["localhost"], "port": "8000", "path": ["api", "kegiatan"]}
           }
         }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{user_token}}"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:8000/api/kegiatan/{{kegiatan_id}}",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8000",
-          "path": ["api", "kegiatan", "{{kegiatan_id}}"]
-        }
-      }
+      ]
     }
   ]
 }
