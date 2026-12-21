@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/.env.php';
 // Front controller: semua request masuk lewat sini
 
 header('Content-Type: application/json; charset=utf-8');
